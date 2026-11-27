@@ -6,6 +6,7 @@ import { IconTrophy, IconListCheck, IconSparkles, IconCheck } from '@tabler/icon
 import UserDataManager from '@/lib/userDataManager';
 import { ACTIVITIES } from '@/lib/activities';
 import { ActivityIcon } from '@/components/ActivityIcon';
+import TutorialVideoButton from '@/components/TutorialVideoButton';
 import type { UserData } from '@/types/user';
 
 // Los docentes ya tienen la misma estructura de `UserData` que un alumno
@@ -93,12 +94,12 @@ export function MyTrainingTab(): JSX.Element {
           const score = userData.progress.activityScores[activity.title] || 0;
 
           return (
+            <div key={activity.id} className="relative">
             <Link
-              key={activity.id}
               href={activity.route}
               onClick={() => UserDataManager.visitActivity(activity.title)}
               className="relative bg-white dark:bg-gray-800 rounded-xl border border-pink-light dark:border-gray-700 shadow-sm hover:shadow-md
-                       hover:-translate-y-0.5 transition-all p-4 flex flex-col gap-2"
+                       hover:-translate-y-0.5 transition-all p-4 flex flex-col gap-2 h-full"
             >
               <div className="flex items-center justify-between">
                 <div
@@ -121,6 +122,16 @@ export function MyTrainingTab(): JSX.Element {
                 <p className="text-[11px] font-medium text-gold-text mt-auto">{score} pts</p>
               )}
             </Link>
+            {/* Fuera del Link (no se anida un botón en un enlace), encima de la tarjeta. */}
+            {activity.tutorialVideoId && (
+              <TutorialVideoButton
+                videoId={activity.tutorialVideoId}
+                title={activity.title}
+                variant="icon"
+                className="absolute bottom-2 right-2"
+              />
+            )}
+            </div>
           );
         })}
       </div>

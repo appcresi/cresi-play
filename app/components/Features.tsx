@@ -25,6 +25,7 @@ import { loadStudentUserData } from './loadStudentUserData';
 import Header from '@/components/Header';
 import { ActivityIcon } from '@/components/ActivityIcon';
 import DailyCard from '@/components/student/DailyCard';
+import TutorialVideoButton from '@/components/TutorialVideoButton';
 
 const DEFAULT_FEATURES = ACTIVITIES.map((activity) => ({
   ...activity,
@@ -363,6 +364,12 @@ const EducationalProgressPanel = () => {
                             <span className="sm:hidden">{formatLastVisit(feature.title).replace('Hace ', '')}</span>
                           </div>
                         </div>
+
+                        {feature.tutorialVideoId && (
+                          <div className="absolute bottom-1 right-1 md:bottom-2 md:right-2 z-10">
+                            <TutorialVideoButton videoId={feature.tutorialVideoId} title={feature.title} />
+                          </div>
+                        )}
 
                         {/* Ícono en la esquina, para no tapar la ilustración */}
                         <div

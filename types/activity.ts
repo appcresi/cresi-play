@@ -61,4 +61,8 @@ export interface ActivityDefinition {
    *  catálogo es 'secundario' — se va a ir sumando contenido pensado
    *  específicamente para primaria más adelante. Ver AGE_CYCLE_LABELS. */
   ageCycles: AgeCycle[];
+  /** ID del video tutorial de la sección en YouTube (lo que va después de
+   *  youtu.be/). Si está, la tarjeta muestra "Ver tutorial" y lo abre en un
+   *  modal (components/TutorialVideoButton.tsx). */
+  tutorialVideoId?: string;
 }

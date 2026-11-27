@@ -12,6 +12,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     iconName: "IconCards",
     priority: true,
     ageCycles: ["secundario"],
+    tutorialVideoId: "TXWpKzIp5Ko",
   },
   {
     id: "pasapalabras",
@@ -24,6 +25,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     iconName: "IconAB2",
     priority: true,
     ageCycles: ["secundario"],
+    tutorialVideoId: "XgFcfbdrJOY",
   },
   {
     id: "simulador",

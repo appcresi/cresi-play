@@ -30,6 +30,7 @@ import { TareasFeedSummary } from '@/components/tareas/TareasFeedSummary';
 import { ProximasEntregasBox } from '@/components/tareas/ProximasEntregasBox';
 import TareaService from '@/lib/tareaService';
 import type { Tarea, Entrega } from '@/types/tarea';
+import TutorialVideoButton from '@/components/TutorialVideoButton';
 
 // Color del botón flotante del buscador — mismo indigo que usamos en
 // /buscador y en la pestaña "Preguntas" del docente.
@@ -355,10 +356,10 @@ const ClassroomDesk = () => {
                       const done = isCompleted(activity.title);
                       const score = getScore(activity.title);
                       return (
-                        <li key={activity.id}>
+                        <li key={activity.id} className="flex items-center">
                           <button
                             onClick={() => handleActivityClick(activity.title, activity.route)}
-                            className="w-full flex items-center gap-4 px-5 py-4 hover:bg-cream transition-colors text-left"
+                            className="flex-1 min-w-0 flex items-center gap-4 px-5 py-4 hover:bg-cream transition-colors text-left"
                           >
                             <div
                               className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
@@ -395,6 +396,15 @@ const ClassroomDesk = () => {
                               <IconChevronRight className="w-4 h-4 text-ink/25 dark:text-gray-600" />
                             </div>
                           </button>
+                          {/* Al costado y no adentro: la fila entera ya es un botón. */}
+                          {activity.tutorialVideoId && (
+                            <TutorialVideoButton
+                              videoId={activity.tutorialVideoId}
+                              title={activity.title}
+                              variant="icon"
+                              className="mr-3 shrink-0"
+                            />
+                          )}
                         </li>
                       );
                     })}
