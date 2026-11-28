@@ -65,13 +65,31 @@ const config: Config = {
 					'40%': { transform: 'translateX(6px)' },
 					'60%': { transform: 'translateX(-4px)' },
 					'80%': { transform: 'translateX(4px)' }
+				},
+				// Botón "Tutorial" de las tarjetas: quieto la mayor parte del
+				// ciclo y cada tanto un saltito con giro, para llamar la atención
+				// sin moverse todo el tiempo.
+				'tutorial-nudge': {
+					'0%, 78%, 100%': { transform: 'translateY(0) rotate(0) scale(1)' },
+					'82%': { transform: 'translateY(-3px) rotate(-6deg) scale(1.08)' },
+					'86%': { transform: 'translateY(0) rotate(5deg) scale(1.08)' },
+					'90%': { transform: 'translateY(-2px) rotate(-3deg) scale(1.04)' },
+					'94%': { transform: 'translateY(0) rotate(0) scale(1)' }
+				},
+				// Halo que se expande y se desvanece, sincronizado con el saltito.
+				'tutorial-halo': {
+					'0%, 76%': { transform: 'scale(1)', opacity: '0' },
+					'80%': { transform: 'scale(1)', opacity: '0.55' },
+					'100%': { transform: 'scale(1.9)', opacity: '0' }
 				}
 			  },
 			  animation: {
 				'slide-in-right': 'slide-in-right 0.5s ease-out',
 				'pop': 'pop 0.5s ease-out',
 				'float-up-fade': 'float-up-fade 1s ease-out forwards',
-				'shake-x': 'shake-x 0.5s ease-in-out'
+				'shake-x': 'shake-x 0.5s ease-in-out',
+				'tutorial-nudge': 'tutorial-nudge 3.2s ease-in-out infinite',
+				'tutorial-halo': 'tutorial-halo 3.2s ease-out infinite'
 			  }
     }
   },

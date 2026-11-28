@@ -40,6 +40,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     // Prevención de grooming: los lineamientos de ESI ya recomiendan
     // trabajar esto desde el segundo ciclo primario, no solo secundaria.
     ageCycles: ["primario-2", "secundario"],
+    tutorialVideoId: "GNJxWy97ZtU",
   },
   {
     id: "completa",

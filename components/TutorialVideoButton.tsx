@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, useSyncExternalStore } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { IconPlayerPlayFilled, IconX, IconBrandYoutube } from '@tabler/icons-react';
 import { trackEvent } from '@/lib/analytics';
@@ -17,6 +17,31 @@ import { trackEvent } from '@/lib/analytics';
 
 type Variant = 'chip' | 'icon';
 
+// Para llamar la atención, el botón da un saltito cada pocos segundos con un
+// halo (animaciones `tutorial-nudge` / `tutorial-halo` de tailwind.config.ts).
+// Solo con `motion-safe` (respeta "reducir movimiento" del sistema), se
+// frena al pasar el mouse, y deja de moverse una vez que se vio ese video.
+const SEEN_KEY = (videoId: string) => `cresi_tutorial_visto_${videoId}`;
+
+function readSeen(videoId: string): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY(videoId)) !== null;
+  } catch {
+    return false; // sin localStorage: sigue animado
+  }
+}
+
+function subscribeToStorage(onChange: () => void): () => void {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
+}
+
+/** Desfase estable por video, para que los botones no salten todos a la vez. */
+function nudgeDelay(videoId: string): string {
+  const sum = videoId.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return `${(sum % 7) * 0.45}s`;
+}
+
 export default function TutorialVideoButton({
   videoId,
   title,
@@ -30,40 +55,76 @@ export default function TutorialVideoButton({
   className?: string;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
+  // En el servidor (y en el primer render) cuenta como "no visto", así no hay
+  // desajuste de hidratación; ya en el navegador se lee localStorage.
+  const seenStored = useSyncExternalStore(
+    subscribeToStorage,
+    () => readSeen(videoId),
+    () => false
+  );
+  const [openedNow, setOpenedNow] = useState(false);
+  const seen = seenStored || openedNow;
 
   const openModal = (e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
     e.preventDefault();
     setOpen(true);
+    setOpenedNow(true);
+    try {
+      localStorage.setItem(SEEN_KEY(videoId), '1');
+    } catch {
+      // sin localStorage: no pasa nada
+    }
     trackEvent('tutorial_video_open', { section: title, video_id: videoId });
   };
+
+  const delay = { animationDelay: nudgeDelay(videoId) };
+  const moving = seen ? '' : 'motion-safe:animate-tutorial-nudge hover:[animation-play-state:paused]';
+  // El envoltorio lleva la posición que pide quien lo usa (p. ej. `absolute …`); si no pide
+  // ninguna, `relative` para que el halo se ubique sobre el botón.
+  const wrapper = `${/\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'} inline-flex ${className}`;
+  const halo = seen ? null : (
+    <span
+      aria-hidden
+      style={delay}
+      className="absolute inset-0 rounded-full bg-red-400 pointer-events-none opacity-0 motion-safe:animate-tutorial-halo"
+    />
+  );
 
   return (
     <>
       {variant === 'chip' ? (
-        <button
-          type="button"
-          onClick={openModal}
-          onKeyDown={(e) => e.stopPropagation()}
-          aria-label={`Ver el video tutorial de ${title}`}
-          className={`inline-flex items-center gap-1 rounded-full bg-white/90 hover:bg-white text-ink shadow-sm
-                      px-2 py-0.5 md:px-2.5 md:py-1 text-[10px] md:text-xs font-semibold transition-colors ${className}`}
-        >
-          <IconPlayerPlayFilled size={11} className="text-red-500" />
-          Tutorial
-        </button>
+        <span className={wrapper}>
+          {halo}
+          <button
+            type="button"
+            onClick={openModal}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={`Ver el video tutorial de ${title}`}
+            style={delay}
+            className={`relative inline-flex items-center gap-1 rounded-full bg-white/90 hover:bg-white text-ink shadow-sm
+                        px-2 py-0.5 md:px-2.5 md:py-1 text-[10px] md:text-xs font-semibold transition-colors ${moving}`}
+          >
+            <IconPlayerPlayFilled size={11} className="text-red-500" />
+            Tutorial
+          </button>
+        </span>
       ) : (
-        <button
-          type="button"
-          onClick={openModal}
-          onKeyDown={(e) => e.stopPropagation()}
-          aria-label={`Ver el video tutorial de ${title}`}
-          title="Ver el video tutorial"
-          className={`w-8 h-8 rounded-full flex items-center justify-center bg-red-50 dark:bg-red-950/40 text-red-500
-                      hover:bg-red-500 hover:text-white transition-colors ${className}`}
-        >
-          <IconPlayerPlayFilled size={14} />
-        </button>
+        <span className={wrapper}>
+          {halo}
+          <button
+            type="button"
+            onClick={openModal}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={`Ver el video tutorial de ${title}`}
+            title="Ver el video tutorial"
+            style={delay}
+            className={`relative w-8 h-8 rounded-full flex items-center justify-center bg-red-50 dark:bg-red-950/40 text-red-500
+                        hover:bg-red-500 hover:text-white transition-colors ${moving}`}
+          >
+            <IconPlayerPlayFilled size={14} />
+          </button>
+        </span>
       )}
 
       <Transition appear show={open} as={Fragment}>
