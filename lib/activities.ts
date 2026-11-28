@@ -52,6 +52,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     category: "Ejercicios",
     iconName: "IconTypography",
     ageCycles: ["secundario"],
+    tutorialVideoId: "PAvex9FlcLg",
   },
   {
     id: "datamuncher",
@@ -63,6 +64,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     category: "Juegos Educativos",
     iconName: "IconPacman",
     ageCycles: ["secundario"],
+    tutorialVideoId: "yUvhnSeYRsU",
   },
   {
     id: "moodtracker",
@@ -76,6 +78,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     // Alfabetización emocional: contenido base típico de primaria, no
     // exclusivo de secundaria.
     ageCycles: ["primario-2", "secundario"],
+    tutorialVideoId: "zZaMYVBq2Rw",
   },
   {
     id: "meme",

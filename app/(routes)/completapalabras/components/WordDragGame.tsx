@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { IconX } from '@tabler/icons-react';
 import { Feedback } from './Feedback';
 import { TextDisplay } from './TextDisplay';
@@ -80,6 +80,13 @@ const WordDragGame: React.FC<WordDragGameProps> = ({ lessonId, showChrome = true
   const [userData, setUserData] = useState(UserDataManager.getDefaultUserData());
   const [hasLoaded, setHasLoaded] = useState(false);
   const [sessionScore, setSessionScore] = useState(0);
+  // Cuánto del puntaje de esta sesión ya se sumó al total guardado.
+  // `saveUserData` corre en cada cambio de puntaje, vidas o estado del
+  // nivel (al pasar de nivel, dos veces seguidas): antes sumaba el
+  // `sessionScore` ACUMULADO cada vez, así que el total crecía de más
+  // (10 niveles a 100 puntos daban 10.000 en vez de 1.000). Ahora se suma
+  // solo la diferencia desde el último guardado.
+  const persistedSessionScoreRef = useRef(0);
 
   // Antes esto se calculaba de entrada, porque el título venía como prop.
   // Ahora hay que esperar a que la lección termine de cargar desde
@@ -152,11 +159,14 @@ const WordDragGame: React.FC<WordDragGameProps> = ({ lessonId, showChrome = true
       ? Math.round(((finishedLesson ? currentLevel + 1 : currentLevel) / currentLessonData.lecciones.length) * 100)
       : 0;
 
+    const scoreDelta = sessionScore - persistedSessionScoreRef.current;
+    persistedSessionScoreRef.current = sessionScore;
+
     const updatedData = {
       ...current,
       game: {
         ...current.game,
-        totalScore: current.game.totalScore + sessionScore,
+        totalScore: Math.max(0, current.game.totalScore + scoreDelta),
         totalLives: lives
       },
       progress: recordActivityProgress(current.progress, [
@@ -413,6 +423,8 @@ const WordDragGame: React.FC<WordDragGameProps> = ({ lessonId, showChrome = true
 
   const resetGame = () => {
     setCurrentLevel(0);
+    // Una sesión nueva: lo ganado antes ya quedó en el total y no se descuenta.
+    persistedSessionScoreRef.current = 0;
     setSessionScore(0);
     setLives(3);
     setIsGameOver(false);

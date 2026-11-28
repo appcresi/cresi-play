@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import GameStatusBar from '@/components/GameStatusBar';
 import GameCell from './GameCell';
@@ -33,6 +33,11 @@ const DataMuncher = () => {
   const [dots, setDots] = useState<boolean[][]>(getInitialDots());
   const [score, setScore] = useState(0);
   const [sessionScore, setSessionScore] = useState(0);
+  // Cuánto del puntaje de esta partida ya se sumó al total guardado.
+  // `saveUserData` corre en cada punto que se come: antes sumaba el
+  // `sessionScore` ACUMULADO cada vez, así que comer 50 puntos sumaba
+  // 1+2+…+50 = 1.275 al total. Ahora se suma solo la diferencia.
+  const persistedSessionScoreRef = useRef(0);
   const [gameOver, setGameOver] = useState(false);
   const [direction, setDirection] = useState('right');
   const [effect] = useState<Effect>({ text: '', x: 0, y: 0 });
@@ -81,12 +86,14 @@ const DataMuncher = () => {
   const saveUserData = () => {
     const current = UserDataManager.loadUserData();
     const isComplete = currentLevel === LEVELS.length - 1 && gameOver;
+    const scoreDelta = sessionScore - persistedSessionScoreRef.current;
+    persistedSessionScoreRef.current = sessionScore;
 
     const updatedData = {
       ...current,
       game: {
         ...current.game,
-        totalScore: current.game.totalScore + sessionScore,
+        totalScore: Math.max(0, current.game.totalScore + scoreDelta),
         totalLives: lives
       },
       progress: recordActivityProgress(current.progress, [
@@ -400,6 +407,8 @@ const DataMuncher = () => {
     setDirection('right');
     setQuizItems(INITIAL_QUIZ_POSITIONS);
     setAnsweredQuestions(0);
+    // Partida nueva: lo ganado antes ya quedó en el total y no se descuenta.
+    persistedSessionScoreRef.current = 0;
     setSessionScore(0);
     setCurrentQuestion(null);
     setAnswerOptions([]);
