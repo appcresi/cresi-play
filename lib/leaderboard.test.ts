@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLeaderboardEligible, nextWeekReset, publicAlias, safeCharacterImage, weekKey } from './leaderboard';
+import { isLeaderboardEligible, nextWeekReset, projectedRank, publicAlias, safeCharacterImage, weekKey } from './leaderboard';
 
 describe('weekKey', () => {
   it('usa la semana ISO', () => {
@@ -67,5 +67,29 @@ describe('isLeaderboardEligible', () => {
     expect(isLeaderboardEligible({ classroomId: 'abc' })).toBe(false);
     expect(isLeaderboardEligible({ classStudentClaim: true })).toBe(false);
     expect(isLeaderboardEligible({ blocked: true })).toBe(false);
+  });
+});
+
+describe('projectedRank', () => {
+  const rows = [{ score: 900 }, { score: 500 }, { score: 300 }];
+
+  it('dice en qué puesto entraría', () => {
+    expect(projectedRank(1000, rows)).toBe(1);
+    expect(projectedRank(600, rows)).toBe(2);
+    expect(projectedRank(10, rows)).toBe(4);
+  });
+
+  it('en un empate queda por debajo', () => {
+    expect(projectedRank(500, rows)).toBe(3);
+  });
+
+  it('sin puntos, o fuera de los que se muestran, no promete puesto', () => {
+    expect(projectedRank(0, rows)).toBeNull();
+    expect(projectedRank(Number.NaN, rows)).toBeNull();
+    expect(projectedRank(100, rows, 3)).toBeNull();
+  });
+
+  it('con la tabla vacía, entraría primero', () => {
+    expect(projectedRank(50, [])).toBe(1);
   });
 });

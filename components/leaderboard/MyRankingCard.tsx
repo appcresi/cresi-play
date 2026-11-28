@@ -10,6 +10,7 @@ import { fetchMyRanking, joinLeaderboard, leaveLeaderboard } from '@/lib/leaderb
 import { publicAlias, type LeaderboardMe } from '@/lib/leaderboard';
 import PrivacyLink from '@/components/PrivacyLink';
 import GuestLinkButton from './GuestLinkButton';
+import { projectedRankText, useProjectedRank } from './useProjectedRank';
 
 function Position({ label, rank, score }: { label: string; rank: number | null; score: number }) {
   return (
@@ -39,6 +40,9 @@ export default function MyRankingCard({ onChange }: { onChange?: () => void }) {
     if (user) load();
   }, [user, profile, load]);
 
+  // Solo para quien puede sumarse y todavía no lo hizo.
+  const projected = useProjectedRank(Boolean(user) && me?.eligible === true && me.optIn === false);
+
   if (loading) return null;
 
   if (!user) {
@@ -46,7 +50,7 @@ export default function MyRankingCard({ onChange }: { onChange?: () => void }) {
       <div className="rounded-3xl bg-coral text-white p-5">
         <p className="font-bold text-lg">¿Querés aparecer acá?</p>
         <p className="text-sm text-white/85 mt-1">Jugá por tu cuenta, sumá puntos y entrá al ranking de la semana.</p>
-        <Link href="/unirse" className="mt-4 inline-flex items-center gap-2 bg-white text-coral font-bold px-5 py-2.5 rounded-full hover:scale-105 transition-transform">
+        <Link href="/unirse?ranking=1" className="mt-4 inline-flex items-center gap-2 bg-white text-coral font-bold px-5 py-2.5 rounded-full hover:scale-105 transition-transform">
           Empezar a jugar <IconArrowRight className="w-4 h-4" />
         </Link>
       </div>
@@ -82,7 +86,12 @@ export default function MyRankingCard({ onChange }: { onChange?: () => void }) {
   };
 
   const isGuest = user.isAnonymous;
-  const alias = me?.alias ?? publicAlias(profile?.profile?.username);
+  // Antes de sumarse, el nombre se arma con el perfil local: un invitado
+  // recién creado todavía no tiene su perfil en el servidor, y este devolvía
+  // el genérico "Jugador/a" (al sumarse aparecía con su nombre de verdad).
+  const localName = profile?.profile?.username;
+  const alias = me?.optIn ? me.alias : localName ? publicAlias(localName) : me?.alias ?? publicAlias(undefined);
+  const projection = projectedRankText(projected);
 
   return (
     <div className={cardClass}>
@@ -110,10 +119,13 @@ export default function MyRankingCard({ onChange }: { onChange?: () => void }) {
           <p className="mt-1 text-sm text-ink/70 dark:text-gray-300">
             Vas a aparecer como <strong>{alias}</strong> con tu personaje. Nunca mostramos tu email ni tu nombre completo.
           </p>
+          {projection && (
+            <p className="mt-2 text-sm font-semibold text-coral-dark dark:text-coral">{projection}</p>
+          )}
           <button
             type="button"
             disabled={busy || !me}
-            onClick={() => run(joinLeaderboard, 'No pudimos sumarte. Probá de nuevo.')}
+            onClick={() => run(() => joinLeaderboard('ranking_page'), 'No pudimos sumarte. Probá de nuevo.')}
             className="mt-3 w-full px-4 py-2.5 rounded-full bg-coral hover:bg-coral-dark text-white font-bold disabled:opacity-60"
           >
             {busy ? 'Sumándote…' : 'Sumarme al ranking'}

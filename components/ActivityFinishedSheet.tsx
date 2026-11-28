@@ -18,6 +18,9 @@ import { nextPlayDayLabel, reachedMilestone, type StreakView } from '@/lib/daily
 import { trackEvent } from '@/lib/analytics';
 import { auth } from '@/lib/firebaseAuth';
 import GuestLinkButton from '@/components/leaderboard/GuestLinkButton';
+import { projectedRankText, useProjectedRank } from '@/components/leaderboard/useProjectedRank';
+import { joinLeaderboard } from '@/lib/leaderboardClient';
+import { publicAlias } from '@/lib/leaderboard';
 
 /** Espera antes de mostrarla, para no pisar la animación final de cada juego. */
 const SHOW_DELAY_MS = 900;
@@ -43,6 +46,68 @@ function suggestNext(finishedTitle: string, completed: string[], allowed: string
   const pool = challengeCandidates(allowed);
   return ACTIVITIES.find(
     (a) => pool.includes(a.id) && a.title !== finishedTitle && a.id !== skipId && !completed.includes(a.title)
+  );
+}
+
+/**
+ * Sumarse al ranking con un toque, sin salir de la actividad. Antes era un
+ * enlace a /ranking, donde había que tocar otro botón — un paso de más en
+ * el que se perdía mucha gente. Muestra igual cómo va a aparecer (sumarse
+ * sigue siendo voluntario) y, si ya tiene puntos, en qué puesto entraría.
+ */
+function JoinRankingInline({ onJoinClick }: { onJoinClick: () => void }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
+  const [alias] = useState(() => publicAlias(UserDataManager.loadUserData().profile.username));
+  const projection = projectedRankText(useProjectedRank(true));
+
+  const join = async () => {
+    onJoinClick();
+    setState('busy');
+    try {
+      await joinLeaderboard('activity_finished');
+      setState('done');
+    } catch (err) {
+      console.error('❌ No se pudo sumar al ranking desde el final de la actividad:', err);
+      setState('error');
+    }
+  };
+
+  if (state === 'done') {
+    return (
+      <div className="rounded-xl bg-gold dark:bg-gray-700 px-3 py-2.5 text-sm text-ink dark:text-gray-100">
+        <p className="flex items-center gap-2 font-semibold">
+          <IconCircleCheck size={16} className="text-mint-text dark:text-mint-accent shrink-0" />
+          ¡Listo! Ya estás en el ranking como {alias}.
+        </p>
+        <Link href="/ranking" className="mt-1 inline-flex items-center gap-1 text-coral-dark dark:text-coral font-semibold hover:underline">
+          Ver el ranking <IconArrowRight size={14} />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl bg-gold dark:bg-gray-700 px-3 py-2.5 text-sm text-ink dark:text-gray-100">
+      <button
+        type="button"
+        onClick={join}
+        disabled={state === 'busy'}
+        className="w-full flex items-center justify-between gap-2 font-medium hover:opacity-90 disabled:opacity-60 text-left"
+      >
+        <span className="flex items-center gap-2">
+          <IconTrophy size={16} className="text-gold-accent shrink-0" />
+          {state === 'busy' ? 'Sumándote…' : <>Sumarme al ranking como <strong>{alias}</strong></>}
+        </span>
+        <IconArrowRight size={16} className="shrink-0" />
+      </button>
+      {projection && state !== 'error' && <p className="mt-1 pl-6 text-xs text-ink/70 dark:text-gray-300">{projection}</p>}
+      {state === 'error' && (
+        <p className="mt-1 pl-6 text-xs text-coral-dark">
+          No pudimos sumarte.{' '}
+          <Link href="/ranking" className="font-semibold underline">Probá desde el ranking</Link>
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -179,19 +244,7 @@ export default function ActivityFinishedSheet() {
             <IconArrowRight size={16} />
           </Link>
         )}
-        {suggestRanking && (
-          <Link
-            href="/ranking"
-            onClick={() => click('ranking')}
-            className="flex items-center justify-between gap-2 rounded-xl bg-gold dark:bg-gray-700 px-3 py-2.5 text-sm font-medium text-ink dark:text-gray-100 hover:opacity-90"
-          >
-            <span className="flex items-center gap-2">
-              <IconTrophy size={16} className="text-gold-accent shrink-0" />
-              Sumate al ranking de la semana
-            </span>
-            <IconArrowRight size={16} />
-          </Link>
-        )}
+        {suggestRanking && <JoinRankingInline onJoinClick={() => click('ranking')} />}
         {guest && (
           <GuestLinkButton
             label="Guardar mi progreso con Google"

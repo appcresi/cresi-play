@@ -57,7 +57,10 @@ function setLocalOptIn(optIn: boolean): void {
  * primero se crea su documento (y se sube el puntaje por /api/sync-score),
  * después el servidor lo anota.
  */
-export async function joinLeaderboard(): Promise<LeaderboardMe> {
+/** Desde dónde se sumó, para medir qué invitación funciona (va a Analytics). */
+export type JoinSource = 'ranking_page' | 'signup' | 'activity_finished';
+
+export async function joinLeaderboard(source: JoinSource = 'ranking_page'): Promise<LeaderboardMe> {
   setLocalOptIn(true);
   try {
     await UserDataSync.syncCompleteData(UserDataManager.loadUserData());
@@ -66,7 +69,7 @@ export async function joinLeaderboard(): Promise<LeaderboardMe> {
       const { error } = (await res.json().catch(() => ({}))) as { error?: string };
       throw new Error(error ?? `LEADERBOARD_JOIN_${res.status}`);
     }
-    trackEvent('leaderboard_join', { guest: auth.currentUser?.isAnonymous ?? false });
+    trackEvent('leaderboard_join', { guest: auth.currentUser?.isAnonymous ?? false, source });
     return res.json();
   } catch (err) {
     setLocalOptIn(false);

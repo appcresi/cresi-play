@@ -63,7 +63,8 @@ export default function LeaderboardBoard({
   /** Cambiarlo vuelve a pedir el ranking (p. ej. después de sumarse). */
   refreshKey?: number;
 }) {
-  const [tab, setTab] = useState<Tab>('week');
+  // null = la persona no eligió pestaña todavía (ver `tab` más abajo).
+  const [chosenTab, setTab] = useState<Tab | null>(null);
   const [data, setData] = useState<LeaderboardResponse | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -75,6 +76,10 @@ export default function LeaderboardBoard({
     return () => { cancelled = true; };
   }, [refreshKey]);
 
+  // Si esta semana todavía no sumó nadie pero el histórico tiene gente, se
+  // abre en el histórico: "Todavía nadie sumó puntos" como primera impresión
+  // hacía parecer que el ranking estaba vacío y no invitaba a sumarse.
+  const tab: Tab = chosenTab ?? (data && data.week.length === 0 && data.allTime.length > 0 ? 'allTime' : 'week');
   const rows = data ? (tab === 'week' ? data.week : data.allTime).slice(0, limit) : [];
 
   return (

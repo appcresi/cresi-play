@@ -297,7 +297,7 @@ const WelcomeLanding = () => {
             Cada lunes arranca de cero: siempre hay chance de llegar arriba.
           </p>
           <Link
-            href="/unirse"
+            href="/unirse?ranking=1"
             className="inline-flex items-center gap-2 bg-[#FF6B6B] hover:bg-[#E8514F] text-white font-bold
                      px-6 py-3 rounded-full transition-all hover:-translate-y-0.5"
           >

@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -22,6 +22,16 @@ import type { Character, UserData } from '@/types/user';
 import { ACTIVITY_IDS as DEFAULT_FEATURES_IDS } from '@/lib/activities';
 import { PrivacyNotice } from '@/components/PrivacyLink';
 import { characterImageSrc } from '@/lib/characterImage';
+import { joinLeaderboard } from '@/lib/leaderboardClient';
+import { publicAlias } from '@/lib/leaderboard';
+
+// ¿Llegó desde una invitación al ranking ("Quiero entrar al ranking",
+// "Empezar a jugar" en /ranking)? Entonces la casilla del ranking viene
+// marcada y al terminar vuelve al ranking. Se lee de la URL sin
+// useSearchParams para no tener que envolver la página en Suspense; en el
+// servidor cuenta como "no".
+const noSubscribe = () => () => {};
+const readFromRanking = () => new URLSearchParams(window.location.search).get('ranking') === '1';
 
 // Misma display face que la landing, usada con la misma restricción
 // (solo el título grande).
@@ -41,6 +51,10 @@ export default function UnirseSinCodigoPage() {
   const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState<'anon' | 'google' | null>(null);
+  const fromRanking = useSyncExternalStore(noSubscribe, readFromRanking, () => false);
+  // null = todavía no la tocó: vale lo que diga la URL.
+  const [rankingChoice, setRankingChoice] = useState<boolean | null>(null);
+  const wantsRanking = rankingChoice ?? fromRanking;
 
   const buildUserData = (usernameValue: string, character: Character): UserData => ({
     profile: {
@@ -62,7 +76,10 @@ export default function UnirseSinCodigoPage() {
     searchHistory: [],
   });
 
-  const finishLogin = () => {
+  const finishLogin = async () => {
+    // Si vino desde una invitación al ranking, vuelve al ranking.
+    let destination = fromRanking ? '/ranking' : '/escritorio';
+
     // ¿Venía de una partida jugada sin cuenta (ej. desde el botón flotante
     // de la landing) que quiso guardar su progreso? Sumamos ese puntaje a
     // la cuenta recién creada/logueada y volvemos justo a donde estaba,
@@ -83,16 +100,27 @@ export default function UnirseSinCodigoPage() {
 
         sessionStorage.removeItem('cresi_pending_score');
         sessionStorage.removeItem('cresi_pending_return_to');
-        window.dispatchEvent(new Event('cresi-session-updated'));
-        router.push(returnTo || '/escritorio');
-        return;
+        destination = returnTo || destination;
       }
     } catch (err) {
       console.error('❌ Error aplicando el puntaje pendiente:', err);
     }
 
+    // Marcó la casilla del ranking: se lo suma ya (después de aplicar el
+    // puntaje pendiente, así entra con todo lo jugado). Si falla — o si es
+    // una cuenta de Google que ya está en una clase —, va al ranking, donde
+    // puede reintentar o ver por qué no corresponde.
+    if (wantsRanking) {
+      try {
+        await joinLeaderboard('signup');
+      } catch (err) {
+        console.error('❌ No se pudo sumar al ranking al crear el perfil:', err);
+        destination = '/ranking';
+      }
+    }
+
     window.dispatchEvent(new Event('cresi-session-updated'));
-    router.push('/escritorio');
+    router.push(destination);
   };
 
   const validateBasics = () => {
@@ -116,7 +144,7 @@ export default function UnirseSinCodigoPage() {
       const userData = buildUserData(username, selectedCharacter!);
       localStorage.setItem('cresi_user_data', JSON.stringify(userData));
       trackEvent('sign_up', { method: 'anonymous', role: 'student' });
-      finishLogin();
+      await finishLogin();
     } catch (err) {
       console.error('❌ Error:', err);
       setError('Error al iniciar sesión como invitado');
@@ -160,7 +188,7 @@ export default function UnirseSinCodigoPage() {
         localStorage.setItem('cresi_user_data', JSON.stringify(userData));
         trackEvent('sign_up', { method: 'google', role: 'student' });
       }
-      finishLogin();
+      await finishLogin();
     } catch (err) {
       console.error('❌ Error:', err);
       setError('Error al iniciar sesión con Google');
@@ -218,6 +246,27 @@ export default function UnirseSinCodigoPage() {
               ))}
             </div>
           </div>
+
+          {/* Ranking: voluntario. Viene marcada solo si llegó desde una
+              invitación al ranking; si no, la decide la persona. */}
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FFF3D6] dark:bg-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={wantsRanking}
+              onChange={(e) => setRankingChoice(e.target.checked)}
+              disabled={!!loading}
+              className="mt-0.5 w-4 h-4 accent-[#FF6B6B] shrink-0"
+            />
+            <span className="text-xs text-[#241B37]/80 dark:text-gray-200 leading-snug">
+              <span className="font-semibold">
+                Quiero aparecer en el ranking semanal
+                {username.trim() ? <> como <strong>{publicAlias(username)}</strong></> : ' con mi nombre de pila'}
+              </span>
+              <span className="block text-[#241B37]/55 dark:text-gray-400 mt-0.5">
+                Nunca mostramos tu nombre completo. Podés salir cuando quieras.
+              </span>
+            </span>
+          </label>
 
           {error && (
             <div className="p-2.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl">

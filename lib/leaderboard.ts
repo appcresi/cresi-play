@@ -131,6 +131,22 @@ export interface LeaderboardResponse {
   allTime: LeaderboardRow[];
 }
 
+/**
+ * Qué puesto tendría alguien con `score` puntos en esa tabla (para invitar a
+ * sumarse: "con tus 1.250 puntos entrarías #3"). Los empates quedan por
+ * debajo, como cuando recién entra. `null` si no tiene puntos o si no
+ * entraría entre los que se muestran.
+ */
+export function projectedRank(
+  score: number,
+  rows: ReadonlyArray<Pick<LeaderboardRow, 'score'>>,
+  size: number = LEADERBOARD_SIZE
+): number | null {
+  if (!Number.isFinite(score) || score <= 0) return null;
+  const rank = rows.filter((r) => r.score >= score).length + 1;
+  return rank <= size ? rank : null;
+}
+
 /** Estado propio, de /api/leaderboard/me. */
 export interface LeaderboardMe {
   eligible: boolean;
