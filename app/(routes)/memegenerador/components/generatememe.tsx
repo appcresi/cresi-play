@@ -3,8 +3,6 @@ import { useState, useRef, useEffect } from 'react';
 import NextImage from 'next/image';
 import {
   IconPalette,
-  IconTypography,
-  IconArrowsMove,
   IconDownload,
   IconPhoto,
   IconChevronRight,
@@ -51,7 +49,12 @@ const SCORE_PER_MEME = 300;
 const ITEMS_PER_PAGE = 6;
 
 export default function MemeGenerator() {
-  const [selectedTool, setSelectedTool] = useState<'move' | 'text'>('text');
+  // A qué texto se le aplica la paleta de colores: al último que se tocó
+  // (escribiendo en su campo o arrastrándolo en el lienzo). Antes usaba
+  // `activeText`, que solo existe MIENTRAS se arrastra — al soltar volvía a
+  // null, así que el color siempre terminaba en el texto de abajo y el de
+  // arriba no se podía cambiar.
+  const [colorTarget, setColorTarget] = useState<'top' | 'bottom'>('top');
   const [selectedMeme, setSelectedMeme] = useState<MemeTemplate | null>(null);
   const [customImage, setCustomImage] = useState<string | null>(null);
   const [fileName, setFileName] = useState('mi-meme');
@@ -204,10 +207,21 @@ export default function MemeGenerator() {
         ctx.fillStyle = config.color;
         ctx.strokeStyle = 'black';
         ctx.lineWidth = 4;
-        ctx.font = `bold ${config.size}px "Comic Sans MS", "Bangers", cursive`;
         ctx.textAlign = 'center';
 
         const text = config.content.toUpperCase();
+
+        // Si la frase no entra a lo ancho, se achica la letra hasta que entre
+        // (antes se cortaba en los bordes: "NO HAY MALENTENDIDOS" en tamaño 40
+        // quedaba "O HAY MALENTENDIDO"). El tamaño elegido es el máximo.
+        const fontFor = (size: number) => `bold ${size}px "Comic Sans MS", "Bangers", cursive`;
+        const maxWidth = canvas.width - 24;
+        let size = config.size;
+        ctx.font = fontFor(size);
+        while (size > 12 && ctx.measureText(text).width > maxWidth) {
+          size -= 1;
+          ctx.font = fontFor(size);
+        }
 
         ctx.shadowColor = 'rgba(0,0,0,0.6)';
         ctx.shadowBlur = 3;
@@ -249,9 +263,11 @@ export default function MemeGenerator() {
 
     if (isNearTop) {
       setActiveText('top');
+      setColorTarget('top');
       setDragStart({ x: x - topText.position.x, y: y - topText.position.y });
     } else if (isNearBottom) {
       setActiveText('bottom');
+      setColorTarget('bottom');
       setDragStart({ x: x - bottomText.position.x, y: y - bottomText.position.y });
     }
   };
@@ -292,41 +308,32 @@ export default function MemeGenerator() {
     <div className="min-h-screen bg-cream dark:bg-gray-900">
       <GameStatusBar title="Meme Creator" score={score} lives={lives} />
 
-      <div className="container mx-auto p-2 sm:p-4 pt-24">
+      {/* `pt-24` deja lugar a la barra fija de arriba (GameStatusBar). Antes
+          estaba junto a `sm:p-4`, que en pantallas medianas y grandes lo
+          pisaba con 16px: la barra de herramientas (colores, Abrir,
+          Descargar) quedaba tapada por la barra fija. */}
+      <div className="container mx-auto px-2 pb-2 sm:px-4 sm:pb-4 pt-24">
         <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm rounded-xl overflow-hidden">
           {/* Toolbar */}
           <div className="border-b border-gray-100 dark:border-gray-700 p-3 flex flex-wrap gap-2 items-center bg-gray-50 dark:bg-gray-900/40">
-            <div className="flex gap-2 border-r border-gray-200 dark:border-gray-700 pr-4">
-              <button
-                onClick={() => setSelectedTool('text')}
-                className={`p-2 rounded-lg transition-colors ${selectedTool === 'text' ? 'text-white' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
-                style={selectedTool === 'text' ? { backgroundColor: ACCENT } : undefined}
-                title="Herramienta de texto"
-              >
-                <IconTypography size={20} />
-              </button>
-              <button
-                onClick={() => setSelectedTool('move')}
-                className={`p-2 rounded-lg transition-colors ${selectedTool === 'move' ? 'text-white' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
-                style={selectedTool === 'move' ? { backgroundColor: ACCENT } : undefined}
-                title="Herramienta de mover"
-              >
-                <IconArrowsMove size={20} />
-              </button>
-            </div>
-
+            {/* Antes había dos botones "Herramienta de texto" / "de mover" que
+                solo cambiaban de color: arrastrar los textos funciona siempre,
+                así que se sacaron. */}
             <div className="flex gap-2 border-r border-gray-200 dark:border-gray-700 pr-4 items-center">
               <IconPalette size={20} className="text-gray-400 dark:text-gray-500 shrink-0" />
+              <span className="hidden md:inline text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                {colorTarget === 'top' ? 'Texto de arriba:' : 'Texto de abajo:'}
+              </span>
               <div className="flex items-center gap-1">
                 {colorOptions.map((color) => {
-                  const currentColor = activeText === 'top' ? topText.color : bottomText.color;
+                  const currentColor = colorTarget === 'top' ? topText.color : bottomText.color;
                   const isSelected = currentColor === color;
                   return (
                     <button
                       key={color}
                       type="button"
                       onClick={() => {
-                        if (activeText === 'top') {
+                        if (colorTarget === 'top') {
                           setTopText(prev => ({ ...prev, color }));
                         } else {
                           setBottomText(prev => ({ ...prev, color }));
@@ -340,7 +347,7 @@ export default function MemeGenerator() {
                         borderColor: isSelected ? ACCENT : undefined,
                         ...(isSelected ? ({ '--tw-ring-color': ACCENT } as React.CSSProperties) : {}),
                       }}
-                      aria-label={`Color ${color}`}
+                      aria-label={`Color ${color} para el texto de ${colorTarget === 'top' ? 'arriba' : 'abajo'}`}
                       title={color}
                     />
                   );
@@ -398,6 +405,7 @@ export default function MemeGenerator() {
                   <input
                     type="text"
                     value={topText.content}
+                    onFocus={() => setColorTarget('top')}
                     onChange={(e) => setTopText(prev => ({ ...prev, content: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm mb-2 focus:outline-none focus:ring-2"
                     style={{ '--tw-ring-color': ACCENT } as React.CSSProperties}
@@ -407,6 +415,7 @@ export default function MemeGenerator() {
                     min="20"
                     max="60"
                     value={topText.size}
+                    onFocus={() => setColorTarget('top')}
                     onChange={(e) => setTopText(prev => ({ ...prev, size: Number(e.target.value) }))}
                     className="w-full"
                   />
@@ -417,6 +426,7 @@ export default function MemeGenerator() {
                   <input
                     type="text"
                     value={bottomText.content}
+                    onFocus={() => setColorTarget('bottom')}
                     onChange={(e) => setBottomText(prev => ({ ...prev, content: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm mb-2 focus:outline-none focus:ring-2"
                     style={{ '--tw-ring-color': ACCENT } as React.CSSProperties}
@@ -426,6 +436,7 @@ export default function MemeGenerator() {
                     min="20"
                     max="60"
                     value={bottomText.size}
+                    onFocus={() => setColorTarget('bottom')}
                     onChange={(e) => setBottomText(prev => ({ ...prev, size: Number(e.target.value) }))}
                     className="w-full"
                   />

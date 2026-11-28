@@ -66,6 +66,15 @@ const config: Config = {
 					'60%': { transform: 'translateX(-4px)' },
 					'80%': { transform: 'translateX(4px)' }
 				},
+				// Como shake-x, pero para elementos centrados con translate(-50%, -50%)
+				// (los recuadros de BioPuzzle): la sacudida no les pisa el centrado.
+				'shake-centered': {
+					'0%, 100%': { transform: 'translate(-50%, -50%)' },
+					'20%': { transform: 'translate(calc(-50% - 6px), -50%)' },
+					'40%': { transform: 'translate(calc(-50% + 6px), -50%)' },
+					'60%': { transform: 'translate(calc(-50% - 4px), -50%)' },
+					'80%': { transform: 'translate(calc(-50% + 4px), -50%)' }
+				},
 				// Botón "Tutorial" de las tarjetas: quieto la mayor parte del
 				// ciclo y cada tanto un saltito con giro, para llamar la atención
 				// sin moverse todo el tiempo.
@@ -88,6 +97,7 @@ const config: Config = {
 				'pop': 'pop 0.5s ease-out',
 				'float-up-fade': 'float-up-fade 1s ease-out forwards',
 				'shake-x': 'shake-x 0.5s ease-in-out',
+				'shake-centered': 'shake-centered 0.5s ease-in-out',
 				'tutorial-nudge': 'tutorial-nudge 3.2s ease-in-out infinite',
 				'tutorial-halo': 'tutorial-halo 3.2s ease-out infinite'
 			  }

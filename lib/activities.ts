@@ -90,6 +90,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     category: "Creatividad",
     iconName: "IconMoodTongueWink2",
     ageCycles: ["secundario"],
+    tutorialVideoId: "m8tdS60G9II",
   },
   {
     id: "literatura",
@@ -101,6 +102,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     category: "Lectura",
     iconName: "IconBook",
     ageCycles: ["secundario"],
+    tutorialVideoId: "bONiarUfVk4",
   },
   {
     id: "biopuzzle",
@@ -115,6 +117,7 @@ export const ACTIVITIES: ActivityDefinition[] = [
     // A pedido explícito: queda en secundaria por ahora — si un docente
     // quiere usarlo en primaria, es su criterio, no un default nuestro.
     ageCycles: ["secundario"],
+    tutorialVideoId: "kcocZCVmZ7s",
   },
   {
     id: "condon",

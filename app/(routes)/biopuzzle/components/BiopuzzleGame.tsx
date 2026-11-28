@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import {
   IconArrowsMove,
@@ -56,6 +56,12 @@ export function BiopuzzleGame({
   const [bodyParts, setBodyParts] = useState<BodyPart[]>([]);
   const [draggedItem, setDraggedItem] = useState<DraggedItem | null>(null);
   const [activeDropTargetId, setActiveDropTargetId] = useState<string | null>(null);
+  // Recuadro donde se soltó una parte equivocada: titila en rojo un momento.
+  // Antes el error solo sonaba — con el sonido apagado (como en muchas
+  // aulas) parecía que no había pasado nada.
+  const [wrongTargetId, setWrongTargetId] = useState<string | null>(null);
+  const wrongTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(wrongTimeoutRef.current), []);
   const [score, setScore] = useState(0);
   const [levelCompleted, setLevelCompleted] = useState(false);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -150,6 +156,9 @@ export function BiopuzzleGame({
       }
     } else if (targetPart) {
       playSound('incorrecto');
+      clearTimeout(wrongTimeoutRef.current);
+      setWrongTargetId(targetId);
+      wrongTimeoutRef.current = setTimeout(() => setWrongTargetId(null), 900);
     }
 
     setDraggedItem(null);
@@ -240,7 +249,9 @@ export function BiopuzzleGame({
                 className={`absolute rounded-lg transition-all duration-200 ${
                   part.placed
                     ? 'border-2 border-green-400 bg-green-50 pointer-events-none'
-                    : activeDropTargetId === part.id
+                    : wrongTargetId === part.id
+                      ? 'border-2 border-red-500 bg-red-100/80 motion-safe:animate-shake-centered'
+                      : activeDropTargetId === part.id
                       ? 'border-2 bg-white/60'
                       : 'border-2 border-gray-300 border-dashed hover:bg-white/40'
                 }`}
@@ -250,8 +261,9 @@ export function BiopuzzleGame({
                   width: `${Math.max(60, (80 / 800) * containerSize.width)}px`,
                   height: `${Math.max(30, (35 / 800) * containerSize.height)}px`,
                   transform: 'translate(-50%, -50%)',
-                  ...(activeDropTargetId === part.id && !part.placed ? { borderColor: ACCENT } : {}),
+                  ...(activeDropTargetId === part.id && !part.placed && wrongTargetId !== part.id ? { borderColor: ACCENT } : {}),
                 }}
+                aria-invalid={wrongTargetId === part.id || undefined}
                 onDragOver={handleDragOver}
                 onDragEnter={() => !part.placed && handleDragEnter(part.id)}
                 onDragLeave={handleDragLeave}

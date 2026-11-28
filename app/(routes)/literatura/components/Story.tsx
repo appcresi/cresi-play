@@ -138,7 +138,10 @@ function StoryReader({ selectedTitle, onBack, storyProgress, onPageRead }: Story
     if (story) {
       const pages = splitIntoPages(story.content[0]);
       const savedProgress = storyProgress[story.title];
-      const lastPage = savedProgress?.lastPage || 0;
+      // Acotado a las páginas que hay ahora: si un cuento pasó a tener menos
+      // páginas (por ejemplo, al juntar una última página muy corta con la
+      // anterior), quien había llegado al final no queda en una página vacía.
+      const lastPage = Math.min(savedProgress?.lastPage || 0, pages.length - 1);
 
       setCurrentStory(story);
       setStoryPages(pages);
