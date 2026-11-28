@@ -14,6 +14,7 @@ const LINKED_TYPE_LABELS: Record<LinkedActivity['type'], string> = {
   nube: 'Nube de Palabras',
   actividad: 'Actividad del catálogo',
   recurso: 'Recurso',
+  reel: 'Reel',
 };
 
 export const TareasTab = ({

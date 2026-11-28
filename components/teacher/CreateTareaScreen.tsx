@@ -17,6 +17,7 @@ import {
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
+  IconMovie,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -27,6 +28,8 @@ import { colorForTrivia } from '@/lib/triviaColors';
 import { ToggleCard } from '@/components/teacher/ToggleCard';
 import WordCloudService from '@/lib/wordCloudService';
 import ResourceService from '@/lib/resourceService';
+import { REELS } from '@/lib/reels';
+import ReelThumb from '@/components/reels/ReelThumb';
 import type { LinkedActivity, LinkedActivityType, Tarea } from '@/types/tarea';
 
 const RECURSO_ACCENT = '#B9800A';
@@ -70,9 +73,10 @@ const ATTACH_OPTIONS: AttachOption[] = [
   { type: 'nube', label: 'Nube de Palabras', icon: IconCloud },
   { type: 'actividad', label: 'Actividad del catálogo', icon: IconApps },
   { type: 'recurso', label: 'Recurso', icon: IconFileDownload },
+  { type: 'reel', label: 'Reel', icon: IconMovie },
 ];
 
-const TYPES_WITH_ITEM: LinkedActivityType[] = ['trivia', 'infografia', 'biopuzzle', 'completapalabras', 'nube', 'actividad', 'recurso'];
+const TYPES_WITH_ITEM: LinkedActivityType[] = ['trivia', 'infografia', 'biopuzzle', 'completapalabras', 'nube', 'actividad', 'recurso', 'reel'];
 // A diferencia de los demás, elegir un desafío puntual de BioPuzzle es
 // opcional — sin elegir ninguno, la tarea queda ligada a "cualquier
 // sistema" y el alumno elige cuál jugar.
@@ -83,7 +87,7 @@ const OPTIONAL_ITEM_TYPES: LinkedActivityType[] = ['biopuzzle'];
 // PER_PAGE que InfografiasClient.tsx), para estos tipos que se muestran
 // como grilla de tarjetas.
 const ITEMS_PER_PAGE = 10;
-const PAGINATED_TYPES: LinkedActivityType[] = ['trivia', 'infografia', 'completapalabras', 'nube', 'recurso'];
+const PAGINATED_TYPES: LinkedActivityType[] = ['trivia', 'infografia', 'completapalabras', 'nube', 'recurso', 'reel'];
 
 /**
  * Pantalla completa (no modal) para crear/editar una tarea — mismo
@@ -142,6 +146,12 @@ export const CreateTareaScreen = ({
 
     if (linkedType === 'biopuzzle') {
       setItemOptions(bodySystems.map((s) => ({ id: s.id, label: s.name, cover: s.imageUrl })));
+      return;
+    }
+
+    if (linkedType === 'reel') {
+      // Lista fija en lib/reels.ts (la miniatura la arma ReelThumb).
+      setItemOptions(REELS.map((r) => ({ id: r.id, label: r.title, meta: r.topic })));
       return;
     }
 
@@ -224,7 +234,7 @@ export const CreateTareaScreen = ({
       return;
     }
     if (needsItem && !itemOptional && !linkedId) {
-      setError('Elegí cuál trivia/infografía/lección/actividad/recurso querés asignar.');
+      setError('Elegí cuál trivia/infografía/lección/actividad/recurso/reel querés asignar.');
       return;
     }
     // Sin actividad ligada, la consigna es lo único que le va a decir al
@@ -446,6 +456,40 @@ export const CreateTareaScreen = ({
                         onClick={() => setLinkedId(opt.id)}
                       />
                     ))}
+                  </div>
+                ) : linkedType === 'reel' ? (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                    {pageItems.map((opt) => {
+                      const reel = REELS.find((r) => r.id === opt.id);
+                      if (!reel) return null;
+                      const selected = linkedId === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setLinkedId(opt.id)}
+                          title={opt.label}
+                          aria-pressed={selected}
+                          className={`group relative text-left rounded-xl border-2 overflow-hidden transition-all min-w-0 ${
+                            selected ? 'border-coral shadow-sm' : 'border-pink-light dark:border-gray-700 hover:border-ink/20 dark:hover:border-gray-500'
+                          }`}
+                        >
+                          {selected && (
+                            <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-coral flex items-center justify-center z-10">
+                              <IconCheck size={12} className="text-white" />
+                            </div>
+                          )}
+                          <ReelThumb reel={reel} className="rounded-none" />
+                        </button>
+                      );
+                    })}
+                    <a
+                      href="/reels"
+                      target="_blank"
+                      className="col-span-full text-xs text-coral-dark hover:underline font-medium"
+                    >
+                      Ver los reels en la sección →
+                    </a>
                   </div>
                 ) : linkedType === 'infografia' ? (
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">

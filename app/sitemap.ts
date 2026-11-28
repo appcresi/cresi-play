@@ -23,6 +23,7 @@ const GAME_ROUTES = [
   'vocacion',
   'saludmental',
   'infografias',
+  'reels',
   'jugarazar',
   'buscador',
 ];

@@ -15,6 +15,7 @@ export type LinkedActivityType =
   | 'nube'
   | 'actividad'
   | 'recurso'
+  | 'reel' // un video corto de lib/reels.ts (id = ID de YouTube)
   | 'libre'; // sin actividad ligada — solo la consigna de texto
 
 export interface LinkedActivity {

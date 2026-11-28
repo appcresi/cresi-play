@@ -224,6 +224,17 @@ export const ACTIVITIES: ActivityDefinition[] = [
     ageCycles: ["secundario"],
   },
   {
+    id: "reels",
+    title: "Reels",
+    description: "Videos cortos de un minuto sobre cuidado, prevención y derechos, para mirar y compartir.",
+    route: "/reels",
+    color: "#C2185B",
+    image: "/ilustraciones/prevencion.webp",
+    category: "Videos",
+    iconName: "IconMovie",
+    ageCycles: ["secundario"],
+  },
+  {
     id: "semaforo",
     title: "Semáforo del Cuidado",
     description: "Leé cada situación y elegí el semáforo: 🟢 está bien, 🟡 tengo dudas o 🔴 necesito pedir ayuda.",

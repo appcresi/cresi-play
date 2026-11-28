@@ -18,7 +18,7 @@ import type { Tarea, Entrega, LinkedActivityType } from '@/types/tarea';
 // palabras/actividad (que abren en otra pestaña y no se pueden verificar),
 // acá SÍ podemos exigir haberlo resuelto/usado antes de dejar entregar,
 // en vez de confiar en el check manual "ya lo hice".
-const VERIFIABLE_TYPES: LinkedActivityType[] = ['biopuzzle', 'buscador', 'nube'];
+const VERIFIABLE_TYPES: LinkedActivityType[] = ['biopuzzle', 'buscador', 'nube', 'reel'];
 
 /**
  * Pantalla completa (no modal) para que el alumno vea el detalle de una
@@ -187,7 +187,9 @@ export const TareaViewScreen = ({
               {isVerifiable ? (
                 <p className={`flex items-center gap-1.5 text-sm ${challengeDone ? 'text-green-600' : 'text-ink/50 dark:text-gray-400'}`}>
                   {challengeDone ? <IconCheck className="w-4 h-4 shrink-0" /> : <IconClock className="w-4 h-4 shrink-0" />}
-                  {challengeDone ? 'Desafío completado' : 'Todavía te falta completar el desafío de arriba'}
+                  {tarea.linkedActivity.type === 'reel'
+                    ? challengeDone ? 'Reel visto' : 'Todavía te falta mirar el reel de arriba'
+                    : challengeDone ? 'Desafío completado' : 'Todavía te falta completar el desafío de arriba'}
                 </p>
               ) : (
                 tarea.linkedActivity.type !== 'libre' && (

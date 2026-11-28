@@ -28,6 +28,7 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { generateUniqueJoinCode } from '@/lib/joinCode';
+import { REELS } from '@/lib/reels';
 import { CLASSROOM_COLORS } from '@/lib/classroomService';
 import WordCloudService from '@/lib/wordCloudService';
 import ResourceService from '@/lib/resourceService';
@@ -95,13 +96,14 @@ async function buildTareas(teacherId: string): Promise<ModelTarea[]> {
   const recurso = recursos?.find((r) => r.is_free) ?? recursos?.[0] ?? null;
   const bio = bodySystems[0];
   const simulador = getActivityById('simulador') ?? null;
+  const reel = REELS[0] ?? null;
 
   const tareas: (ModelTarea | null)[] = [
     {
       title: 'Bienvenida: así funciona esta clase modelo',
       consigna:
         'Esta clase la armamos para que veas todo lo que podés hacer en CrESI Play. Cada tarea muestra un tipo de recurso distinto que podés adjuntar:\n\n' +
-        '• Trivia · Buscador · Infografía · BioPuzzle · Completa Palabras · Nube de Palabras · Actividades del catálogo · Recursos descargables · Consigna libre (como esta).\n\n' +
+        '• Trivia · Buscador · Infografía · BioPuzzle · Completa Palabras · Nube de Palabras · Actividades del catálogo · Recursos descargables · Reels · Consigna libre (como esta).\n\n' +
         'Probá también:\n' +
         '• "Trabajo en clase": elegí qué actividades, trivias, preguntas e infografías ven tus alumnos.\n' +
         '• "Personas": agregá alumnos con usuario y contraseña, uno por uno o en lote.\n' +
@@ -188,6 +190,15 @@ async function buildTareas(teacherId: string): Promise<ModelTarea[]> {
         '(Docente: los recursos son guías y talleres de CrESI que podés compartir con tu curso.)',
       linkedActivity: { type: 'recurso', id: recurso.id, label: recurso.title },
       points: 0,
+      dueInDays: 14,
+    },
+    reel && {
+      title: 'Reel: un minuto para aprender',
+      consigna:
+        'Mirá el reel adjunto y respondé: ¿qué paso te parece que la gente se saltea más seguido, y por qué es importante?\n\n' +
+        '(Docente: los reels son videos cortos de CrESI. El alumno tiene que reproducirlo antes de poder entregar.)',
+      linkedActivity: { type: 'reel', id: reel.id, label: reel.title },
+      points: 20,
       dueInDays: 14,
     },
     {

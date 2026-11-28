@@ -18,6 +18,7 @@ import {
   IconClipboardList,
   IconMaximize,
   IconX,
+  IconMovie,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 import { doc, getDoc } from 'firebase/firestore';
@@ -27,6 +28,7 @@ import { BiopuzzleInline } from '@/components/tareas/BiopuzzleInline';
 import { NubeDePalabrasInline } from '@/components/tareas/NubeDePalabrasInline';
 import { TriviaInline } from '@/components/tareas/TriviaInline';
 import { CompletaPalabrasInline } from '@/components/tareas/CompletaPalabrasInline';
+import { ReelInline } from '@/components/tareas/ReelInline';
 import ResourceService from '@/lib/resourceService';
 import InfografiaService from '@/lib/infografiaService';
 import type { Resource } from '@/types/resource';
@@ -42,6 +44,7 @@ export const LINKED_TYPE_LABELS: Record<LinkedActivity['type'], string> = {
   nube: 'Mandar una palabra',
   actividad: 'Ir a la actividad',
   recurso: 'Ver el recurso',
+  reel: 'Ver el reel',
 };
 
 const LINKED_TYPE_ICONS: Record<LinkedActivity['type'], Icon> = {
@@ -54,6 +57,7 @@ const LINKED_TYPE_ICONS: Record<LinkedActivity['type'], Icon> = {
   nube: IconCloud,
   actividad: IconApps,
   recurso: IconFileDownload,
+  reel: IconMovie,
 };
 
 /** A dónde manda la actividad ligada — cuando hay una ruta directa
@@ -66,6 +70,8 @@ function linkedActivityHref(linked: LinkedActivity): string | null {
       return linked.id ? `/trivias/pregame/${linked.id}` : '/trivias';
     case 'buscador':
       return '/buscador';
+    case 'reel':
+      return '/reels';
     case 'infografia':
       return '/infografias';
     case 'completapalabras':
@@ -310,6 +316,7 @@ export const LinkedActivityAttachment = ({
   if (linked.type === 'libre') return null;
   if (linked.type === 'infografia' && linked.id) return <InlineInfografia infografiaId={linked.id} />;
   if (linked.type === 'recurso' && linked.id) return <InlineRecurso resourceId={linked.id} />;
+  if (linked.type === 'reel' && linked.id) return <ReelInline reelId={linked.id} label={linked.label} onComplete={onComplete} />;
   if (linked.type === 'buscador') {
     return <BuscadorInline classroomId={classroomId} awardPoints={awardPoints} onComplete={onComplete} />;
   }

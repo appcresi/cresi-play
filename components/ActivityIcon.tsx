@@ -19,6 +19,7 @@ import {
   IconSearch,
   IconPhoto,
   IconTrafficLights,
+  IconMovie,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 
@@ -49,6 +50,7 @@ export const ICON_MAP: Record<string, Icon> = {
   IconSearch,
   IconPhoto,
   IconTrafficLights,
+  IconMovie,
 };
 
 export const ActivityIcon = ({
