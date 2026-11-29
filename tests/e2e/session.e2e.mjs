@@ -443,6 +443,9 @@ try {
   console.log('ERROR', err);
 } finally {
   stop();
+  // Si algo falló, el final del registro de `next dev`: ahí aparece el error
+  // real cuando las páginas responden 500 (en CI no hay otra forma de verlo).
+  if (fail) console.log(`\n── últimas líneas del servidor ──\n${serverLog.slice(-6000)}`);
   console.log(fail ? `\n${fail} FALLOS` : '\ntodo ok');
   setTimeout(() => process.exit(fail ? 1 : 0), 1500);
 }
