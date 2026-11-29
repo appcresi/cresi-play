@@ -1,7 +1,7 @@
 "use client"
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebaseAuth';
 import UserDataSync from '@/lib/userDataSync';
@@ -22,7 +22,6 @@ import type { UserData } from '@/types/user';
 import { ACTIVITY_IDS as DEFAULT_FEATURES_IDS } from '@/lib/activities';
 import { PrivacyNotice } from '@/components/PrivacyLink';
 
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 const googleProvider = new GoogleAuthProvider();
 

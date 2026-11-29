@@ -3,7 +3,7 @@ import React, { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import {
   IconBrandGoogle,
   IconArrowRight,
@@ -35,7 +35,6 @@ const readFromRanking = () => new URLSearchParams(window.location.search).get('r
 
 // Misma display face que la landing, usada con la misma restricción
 // (solo el título grande).
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 const characters: Character[] = [
   { id: 1, name: 'Aventurero', image: '/personaje1.webp' },

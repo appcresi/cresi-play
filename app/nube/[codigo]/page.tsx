@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { IconSend, IconCircleCheck, IconAlertCircle } from '@tabler/icons-react';
 import WordCloudService from '@/lib/wordCloudService';
 import type { WordCloudSession } from '@/types/wordcloud';
 
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 const ACCENT = '#00897B';
 
 export default function EnviarPalabraPage(): JSX.Element {

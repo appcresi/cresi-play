@@ -3,10 +3,9 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { IconKey, IconArrowLeft } from '@tabler/icons-react';
 
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 export default function EnterClassCodePage() {
   const router = useRouter();

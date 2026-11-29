@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { IconTrophy, IconHeart, IconHeartFilled, IconStarFilled, IconClock, IconCheckbox, IconUser, IconFlame } from '@tabler/icons-react';
 import UserDataSync from '@/lib/userDataSync';
 import UserDataManager from '@/lib/userDataManager';
@@ -13,7 +13,6 @@ import { characterImageSrc } from '@/lib/characterImage';
 
 // Misma tipografía "con personalidad" que la home/onboarding, restringida
 // acá al título — el resto de la franja sigue en Mona Sans.
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 interface GameStatusProps {
   title?: string;

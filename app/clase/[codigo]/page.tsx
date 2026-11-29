@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { signInWithCustomToken, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebaseAuth';
 import ClassroomService from '@/lib/classroomService';
@@ -15,7 +15,6 @@ import { ACTIVITY_IDS as DEFAULT_FEATURES_IDS } from '@/lib/activities';
 import { PrivacyNotice } from '@/components/PrivacyLink';
 import { characterImageSrc } from '@/lib/characterImage';
 
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 const characters: Character[] = [
   { id: 1, name: 'Aventurero', image: '/personaje1.webp' },

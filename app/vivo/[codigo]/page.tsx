@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import { IconCheck, IconX, IconTrophy, IconMedal, IconClock } from '@tabler/icons-react';
 import LiveTriviaService, { QUESTION_DURATION_SECONDS, pointsForAnswer } from '@/lib/liveTriviaService';
 import type { LiveTriviaSession, LiveTriviaPlayer, LiveTriviaAnswer } from '@/types/liveTrivia';
 
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 const ACCENT = '#7C3AED';
 const OPTION_COLORS = ['#E53935', '#43A047', '#FDD835', '#1E88E5'];
 

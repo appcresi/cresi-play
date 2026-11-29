@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Fredoka } from 'next/font/google';
+import { fredoka } from '@/app/fonts/fredoka';
 import {
   IconArrowRight,
   IconSparkles,
@@ -24,7 +24,6 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 // Display face con personalidad, usada con restricción (solo títulos grandes).
 // El resto del texto sigue en Mona Sans, que ya usa toda la app.
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 // ---------- Animación al scrollear ----------
 //
