@@ -19,6 +19,22 @@ export interface Reel {
 
 export const REELS: Reel[] = [
   {
+    id: '1zr1hDaQ_BU',
+    title: 'Pubertad: 7 cambios en los varones',
+    topic: 'Pubertad',
+    description:
+      'Estirón, vello, voz, acné, botón mamario, crecimiento de los genitales y poluciones nocturnas. Cada cuerpo tiene su tiempo.',
+    ageCycles: ['primario-2', 'secundario'],
+  },
+  {
+    id: 'ydiNA0s288Q',
+    title: 'Pubertad: 6 cambios en las mujeres',
+    topic: 'Pubertad',
+    description:
+      'Mamas, estirón y caderas, vello, acné, flujo y la primera menstruación, con los productos para menstruar. Cada cuerpo tiene su tiempo.',
+    ageCycles: ['primario-2', 'secundario'],
+  },
+  {
     id: 'LepJO6Wftj0',
     title: 'Cómo se coloca el preservativo',
     topic: 'Prevención',
@@ -27,6 +43,23 @@ export const REELS: Reel[] = [
     ageCycles: ['secundario'],
   },
 ];
+
+/** Puntos por ver un reel por primera vez (lo mismo que ver una infografía). */
+export const REEL_POINTS = 10;
+
+/**
+ * Registra que vio `reelId`. Solo la primera vez de cada reel da puntos:
+ * volver a abrirlo no suma, así no se pueden juntar puntos abriendo el mismo
+ * video una y otra vez.
+ */
+export function watchReel(
+  watched: ReadonlyArray<string> | undefined,
+  reelId: string
+): { watched: string[]; points: number } {
+  const list = watched ?? [];
+  if (list.includes(reelId)) return { watched: [...list], points: 0 };
+  return { watched: [...list, reelId], points: REEL_POINTS };
+}
 
 export function getReelById(id: string | undefined): Reel | undefined {
   return id ? REELS.find((r) => r.id === id) : undefined;

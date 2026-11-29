@@ -3,12 +3,12 @@
 // Sección Reels: los videos cortos de lib/reels.ts en tarjetas verticales,
 // con filtro por tema (si hay más de uno) y un reproductor en modal.
 //
-// No da puntos (mirar no es un desafío y se podría farmear abriendo videos),
-// pero mirar el primero marca la sección como hecha y, al cerrar el video,
-// avisa el final (racha del día + pantalla "qué sigue"). Ese aviso se da al
-// cerrar y no al abrir, para que la tarjeta no tape el video.
+// Cada reel da REEL_POINTS la primera vez que se abre (volver a abrirlo no
+// suma, así no se farmea). Mirar el primero marca la sección como hecha y,
+// al cerrar el video, avisa el final (racha del día + pantalla "qué sigue").
+// Ese aviso se da al cerrar y no al abrir, para que la tarjeta no tape el video.
 import { useEffect, useRef, useState } from 'react';
-import { IconMovie } from '@tabler/icons-react';
+import { IconCircleCheckFilled, IconMovie } from '@tabler/icons-react';
 import GameStatusBar from '@/components/GameStatusBar';
 import ReelPlayerModal from '@/components/reels/ReelPlayerModal';
 import ReelThumb from '@/components/reels/ReelThumb';
@@ -17,7 +17,8 @@ import { recordActivityProgress } from '@/lib/activityProgress';
 import { reportActivityFinished } from '@/lib/activityFinished';
 import { trackEvent } from '@/lib/analytics';
 import { getActivityById } from '@/lib/activities';
-import { REELS, reelTopics, type Reel } from '@/lib/reels';
+import { playSound } from '@/lib/sounds';
+import { REELS, REEL_POINTS, reelTopics, watchReel, type Reel } from '@/lib/reels';
 
 const ACTIVITY = getActivityById('reels');
 const ACTIVITY_TITLE = ACTIVITY?.title ?? 'Reels';
@@ -29,7 +30,10 @@ export default function ReelsClient(): JSX.Element {
   const [topic, setTopic] = useState(ALL);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
-  /** Pendiente de avisar al cerrar el video: null = ya se avisó en esta visita. */
+  const [watched, setWatched] = useState<string[]>([]);
+  /** Puntos que dio el reel abierto ahora (0 si ya lo había visto). */
+  const [earned, setEarned] = useState(0);
+  /** Pendiente de avisar al cerrar el video: null = nada que avisar. */
   const pendingFinish = useRef<{ firstTime: boolean } | null>(null);
   const reported = useRef(false);
 
@@ -37,6 +41,7 @@ export default function ReelsClient(): JSX.Element {
     const data = UserDataManager.loadUserData();
     setScore(data.game.totalScore);
     setLives(data.game.totalLives);
+    setWatched(data.progress.reelsWatched ?? []);
     UserDataManager.visitActivity(ACTIVITY_TITLE);
   }, []);
 
@@ -46,15 +51,27 @@ export default function ReelsClient(): JSX.Element {
   const open = (reel: Reel) => {
     setSelected(reel);
     trackEvent('reel_open', { reel_id: reel.id, reel_title: reel.title, topic: reel.topic, from: 'section' });
-    if (reported.current) return;
 
     const current = UserDataManager.loadUserData();
     const firstTime = !current.progress.completedActivities.includes(ACTIVITY_TITLE);
+    const { watched: nextWatched, points } = watchReel(current.progress.reelsWatched, reel.id);
+    const totalScore = current.game.totalScore + points;
     UserDataManager.saveUserData({
       ...current,
-      progress: recordActivityProgress(current.progress, [{ key: ACTIVITY_TITLE, complete: true }]),
+      game: { ...current.game, totalScore },
+      progress: recordActivityProgress({ ...current.progress, reelsWatched: nextWatched }, [
+        points > 0
+          ? { key: ACTIVITY_TITLE, complete: true, score: points, scoreMode: 'add' }
+          : { key: ACTIVITY_TITLE, complete: true },
+      ]),
     });
-    pendingFinish.current = { firstTime };
+    setWatched(nextWatched);
+    setEarned(points);
+    if (points > 0) {
+      setScore(totalScore);
+      playSound('puntos');
+    }
+    if (!reported.current && !pendingFinish.current) pendingFinish.current = { firstTime };
   };
 
   const close = () => {
@@ -84,7 +101,8 @@ export default function ReelsClient(): JSX.Element {
             </div>
             <h1 className="text-2xl md:text-3xl font-semibold text-ink dark:text-gray-100 mb-1">Reels</h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 max-w-2xl">
-              Videos cortos sobre cuidado, prevención y derechos. Tocá uno para mirarlo acá mismo.
+              Videos cortos sobre cuidado, prevención y derechos. Tocá uno para mirarlo acá mismo: +{REEL_POINTS} puntos
+              por cada reel nuevo que veas.
             </p>
           </div>
         </div>
@@ -115,7 +133,7 @@ export default function ReelsClient(): JSX.Element {
 
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {visible.map((reel) => (
-            <li key={reel.id}>
+            <li key={reel.id} className="relative">
               <button
                 type="button"
                 onClick={() => open(reel)}
@@ -125,6 +143,15 @@ export default function ReelsClient(): JSX.Element {
               >
                 <ReelThumb reel={reel} />
               </button>
+              {watched.includes(reel.id) ? (
+                <span className="pointer-events-none absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+                  <IconCircleCheckFilled size={13} className="text-emerald-300" /> Visto
+                </span>
+              ) : (
+                <span className="pointer-events-none absolute top-2 right-2 rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-ink shadow-sm">
+                  +{REEL_POINTS}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -134,7 +161,7 @@ export default function ReelsClient(): JSX.Element {
         )}
       </section>
 
-      <ReelPlayerModal reel={selected} onClose={close} accent={ACCENT} />
+      <ReelPlayerModal reel={selected} onClose={close} accent={ACCENT} earnedPoints={earned} />
     </div>
   );
 }

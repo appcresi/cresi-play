@@ -12,10 +12,13 @@ export default function ReelPlayerModal({
   reel,
   onClose,
   accent,
+  earnedPoints = 0,
 }: {
   reel: Reel | null;
   onClose: () => void;
   accent: string;
+  /** Puntos que dio abrir este reel (0: ya lo había visto, o no aplica). */
+  earnedPoints?: number;
 }): JSX.Element {
   return (
     <Transition appear show={reel !== null} as={Fragment}>
@@ -41,8 +44,13 @@ export default function ReelPlayerModal({
                   <>
                     <div className="flex items-start justify-between gap-2 px-4 py-3">
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: accent }}>
+                        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: accent }}>
                           {reel.topic}
+                          {earnedPoints > 0 && (
+                            <span className="normal-case tracking-normal rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-ink animate-pop">
+                              +{earnedPoints} puntos
+                            </span>
+                          )}
                         </p>
                         <Dialog.Title className="text-sm font-semibold text-ink dark:text-gray-100 leading-snug">
                           {reel.title}

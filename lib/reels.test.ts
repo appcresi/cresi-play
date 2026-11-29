@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REELS, getReelById, reelEmbedUrl, reelThumbnail, reelTopics } from './reels';
+import { REELS, REEL_POINTS, getReelById, reelEmbedUrl, reelThumbnail, reelTopics, watchReel } from './reels';
 
 describe('lista de reels', () => {
   it('cada reel tiene un ID de YouTube válido y no se repite', () => {
@@ -23,6 +23,13 @@ describe('ayudas de reels', () => {
     expect(getReelById(REELS[0].id)?.title).toBe(REELS[0].title);
     expect(getReelById('noexiste123')).toBeUndefined();
     expect(getReelById(undefined)).toBeUndefined();
+  });
+
+  it('cada reel da puntos solo la primera vez', () => {
+    const first = watchReel(undefined, 'aaa');
+    expect(first).toEqual({ watched: ['aaa'], points: REEL_POINTS });
+    expect(watchReel(first.watched, 'aaa')).toEqual({ watched: ['aaa'], points: 0 });
+    expect(watchReel(first.watched, 'bbb')).toEqual({ watched: ['aaa', 'bbb'], points: REEL_POINTS });
   });
 
   it('lista los temas sin repetir', () => {
