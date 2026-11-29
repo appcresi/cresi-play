@@ -19,6 +19,14 @@ export interface Reel {
 
 export const REELS: Reel[] = [
   {
+    id: 'sg_aj-spbNo',
+    title: 'La menstruación en 8 datos',
+    topic: 'Pubertad',
+    description:
+      'Ovulación, menarquia, el ciclo, cuándo puede haber embarazo, qué usar, qué hacer si duele y por qué no tiene que darte vergüenza.',
+    ageCycles: ['primario-2', 'secundario'],
+  },
+  {
     id: '1zr1hDaQ_BU',
     title: 'Pubertad: 7 cambios en los varones',
     topic: 'Pubertad',
